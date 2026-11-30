@@ -102,7 +102,19 @@ def request_kma(endpoint, params, api_key):
 
     response.raise_for_status()
 
-    payload = response.json()
+    try:
+        payload = response.json()
+    except ValueError as exc:
+        raise RuntimeError(
+            "기상청 API 응답을 JSON으로 읽을 수 없습니다. "
+            "인증키 종류와 API 응답 형식을 확인해 주세요."
+        ) from exc
+
+    if not isinstance(payload, dict) or "response" not in payload:
+        raise RuntimeError(
+            "기상청 API 응답 형식이 예상과 다릅니다. "
+            "서비스 신청 상태와 인증키를 확인해 주세요."
+        )
 
     header = payload.get(
         "response", {}
@@ -280,13 +292,7 @@ def make_forecast_lookup(items):
             (date_key, time_key), {}
         )[category] = value
 
-        daily.setdefault(
-            date_key, {}
-        )[category] = (
-            daily.setdefault(
-                date_key, {}
-            ).get(category, []) + [value]
-        )
+        daily.setdefault(date_key, {}).setdefault(category, []).append(value)
 
     return lookup, daily
 
@@ -717,7 +723,7 @@ col_region, col_info = st.columns([1, 2])
 with col_region:
 
     selected_region = st.selectbox(
-        "🗺️ 날씨를 확인할 시·도를 선택해 주세요",
+        "🗺️ 날씨를 확인할 시·도를 직접 선택해 주세요",
         list(REGIONS.keys())
     )
 
@@ -894,11 +900,16 @@ if current_temp in (None, ""):
         and row[2].get("TMP") not in (None, "")
     ]
 
-    if future_candidates:
+    fallback_candidates = future_candidates or [
+        row for row in nearest_today
+        if row[2].get("TMP") not in (None, "")
+    ]
+
+    if fallback_candidates:
 
         current_temp = min(
-            future_candidates,
-            key=lambda row: row[1]
+            fallback_candidates,
+            key=lambda row: row[0]
         )[2].get("TMP")
 
         current_source = "가장 가까운 단기예보(실황 대체)"
@@ -1157,31 +1168,9 @@ for day_offset in range(3):
                 {}
             )
 
-            target_dt = datetime.strptime(
-                date_key + time_key.replace(":", ""),
-                "%Y%m%d%H%M"
-            ).replace(tzinfo=KST)
-
-
-            # 오늘 이미 지나간 시간
-
-            if (
-                day_offset == 0
-                and target_dt < now - timedelta(minutes=30)
-            ):
-
-                temp_text = "시간 경과"
-
-                condition_text = "지나간 시간대예요"
-
-                icon = time_icon
-
-                detail = "다음 시간대의 예보를 확인해 주세요"
-
-
             # 예보 데이터 없음
 
-            elif not values:
+            if not values:
 
                 temp_text = "정보 없음"
 
@@ -1294,23 +1283,21 @@ st.markdown(
 
         <br>
 
-        ① 오늘의 현재 기온은 초단기실황 관측값을
-        우선 사용합니다.
-        실황값을 받을 수 없으면 가장 가까운
-        단기예보 기온으로 대체합니다.
+        ① 현재 기온은 기상청 초단기실황 관측값을
+        우선 표시합니다. 관측값을 받을 수 없으면
+        가장 가까운 시간의 단기예보 기온을 대신 표시합니다.
 
         <br>
 
-        ② 체감온도는 앱에서 기온·습도·풍속을
-        이용해 계산한 참고용 추정치이며,
-        기상청 공식 체감온도와 다를 수 있습니다.
+        ② 체감온도는 기온·습도·풍속을 이용해
+        계산한 참고용 추정치입니다. 기상청에서
+        제공하는 공식 체감온도와 다를 수 있습니다.
 
         <br>
 
-        ③ 시·도 선택 시 해당 지역의 대표 지점
-        예보를 표시합니다.
-        시·도 안의 모든 시·군·구 날씨를
-        평균한 값은 아닙니다.
+        ③ 시·도를 선택하면 해당 지역의 대표 지점
+        예보를 표시합니다. 시·도 전체의 평균 기온이나
+        모든 시·군·구의 개별 예보를 뜻하지는 않습니다.
 
         <br>
 
