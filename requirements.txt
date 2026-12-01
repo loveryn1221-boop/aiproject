@@ -8,3 +8,4 @@ matplotlib
 numpy
 koreanize-matplotlib
 scikit-learn
+google-genai==2.12.0
