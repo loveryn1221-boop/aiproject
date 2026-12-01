@@ -1,9 +1,6 @@
 
 import streamlit as st
-import random
 import html
-from google import genai
-from google.genai import types
 
 # ==========================================
 # 1. 페이지 설정
@@ -12,12 +9,11 @@ from google.genai import types
 st.set_page_config(
     page_title="숲속 동물원 소감문 작성소",
     page_icon="🦁",
-    layout="wide",
-    initial_sidebar_state="collapsed"
+    layout="wide"
 )
 
 # ==========================================
-# 2. 동물원 테마 CSS
+# 2. 동물원 디자인
 # ==========================================
 
 st.markdown("""
@@ -35,10 +31,6 @@ st.markdown("""
     font-family: 'Noto Sans KR', sans-serif;
 }
 
-header[data-testid="stHeader"] {
-    background: transparent;
-}
-
 .main .block-container {
     position: relative;
     z-index: 2;
@@ -50,8 +42,6 @@ header[data-testid="stHeader"] {
 .zoo-background {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
     overflow: hidden;
     pointer-events: none;
     z-index: 0;
@@ -59,33 +49,33 @@ header[data-testid="stHeader"] {
 
 .animal {
     position: absolute;
-    font-size: 42px;
-    opacity: 0.85;
+    font-size: 40px;
     white-space: nowrap;
+    opacity: 0.8;
 }
 
 .walk1 {
     bottom: 7%;
-    left: -100px;
+    left: -150px;
     animation: walkRight 25s linear infinite;
 }
 
 .walk2 {
     bottom: 15%;
     left: -150px;
-    animation: walkRight 34s linear infinite;
+    animation: walkRight 35s linear infinite;
     animation-delay: -12s;
 }
 
 .walk3 {
     bottom: 4%;
-    right: -120px;
+    right: -150px;
     animation: walkLeft 29s linear infinite;
 }
 
 .walk4 {
     bottom: 20%;
-    right: -100px;
+    right: -150px;
     animation: walkLeft 37s linear infinite;
     animation-delay: -8s;
 }
@@ -112,14 +102,14 @@ header[data-testid="stHeader"] {
 
 .crawl1 {
     bottom: 30%;
-    left: -80px;
-    animation: crawlRight 45s linear infinite;
+    left: -100px;
+    animation: walkRight 45s linear infinite;
 }
 
 .crawl2 {
     bottom: 12%;
-    right: -80px;
-    animation: crawlLeft 40s linear infinite;
+    right: -100px;
+    animation: walkLeft 40s linear infinite;
 }
 
 .tree1 {
@@ -143,7 +133,6 @@ header[data-testid="stHeader"] {
     bottom: 1%;
     left: 45%;
     font-size: 65px;
-    opacity: 0.6;
 }
 
 @keyframes walkRight {
@@ -157,27 +146,17 @@ header[data-testid="stHeader"] {
 }
 
 @keyframes flyRight {
-    0% { transform: translate(0, 0) rotate(0deg); }
-    25% { transform: translate(25vw, -35px) rotate(10deg); }
-    50% { transform: translate(50vw, 15px) rotate(-10deg); }
-    75% { transform: translate(75vw, -30px) rotate(10deg); }
-    100% { transform: translate(calc(100vw + 200px), 0) rotate(0deg); }
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(25vw, -35px); }
+    50% { transform: translate(50vw, 15px); }
+    75% { transform: translate(75vw, -30px); }
+    100% { transform: translate(calc(100vw + 200px), 0); }
 }
 
 @keyframes flyLeft {
-    0% { transform: translate(0, 0) rotate(0deg); }
-    50% { transform: translate(-50vw, -35px) rotate(-10deg); }
-    100% { transform: translate(calc(-100vw - 200px), 0) rotate(0deg); }
-}
-
-@keyframes crawlRight {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(100vw + 150px)); }
-}
-
-@keyframes crawlLeft {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(-100vw - 150px)); }
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(-50vw, -35px); }
+    100% { transform: translate(calc(-100vw - 200px), 0); }
 }
 
 @keyframes sway {
@@ -190,7 +169,6 @@ header[data-testid="stHeader"] {
     font-family: 'Jua', sans-serif;
     color: #285c38;
     font-size: clamp(30px, 5vw, 48px);
-    font-weight: 900;
     margin-bottom: 8px;
 }
 
@@ -203,8 +181,8 @@ header[data-testid="stHeader"] {
 
 .animal-banner {
     text-align: center;
-    font-size: 42px;
-    letter-spacing: 8px;
+    font-size: 40px;
+    letter-spacing: 7px;
     padding: 12px;
 }
 
@@ -217,26 +195,24 @@ header[data-testid="stHeader"] {
 }
 
 div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: rgba(255,255,255,0.90);
+    background: rgba(255,255,255,0.92);
     border: 2px solid #c7e6bd;
     border-radius: 20px;
-    box-shadow: 0 5px 15px rgba(65, 110, 65, 0.08);
+    box-shadow: 0 5px 15px rgba(65,110,65,0.08);
 }
 
 .stButton > button {
     border-radius: 15px;
     border: none;
-    background: linear-gradient(90deg, #398b58, #77b85d);
+    background: linear-gradient(90deg,#398b58,#77b85d);
     color: white;
     font-size: 18px;
     font-weight: bold;
     padding: 12px 25px;
-    transition: 0.3s;
 }
 
 .stButton > button:hover {
-    background: linear-gradient(90deg, #286a43, #5c9c49);
-    transform: translateY(-2px);
+    background: linear-gradient(90deg,#286a43,#5c9c49);
     color: white;
 }
 
@@ -248,26 +224,10 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     background: #fffef8;
 }
 
-.stMultiSelect [data-baseweb="select"] {
-    border-radius: 12px;
-}
-
-div[data-testid="stAlert"] {
-    border-radius: 15px;
-}
-
-.result-title {
-    font-family: 'Jua', sans-serif;
-    font-size: 26px;
-    color: #347348;
-    text-align: center;
-}
-
 .footer {
     text-align: center;
     color: #648367;
     padding: 25px 0;
-    font-size: 14px;
 }
 </style>
 
@@ -298,9 +258,11 @@ st.markdown("""
 <div class="animal-banner">
     🦁 🐘 🦒 🦋 🐼 🦜
 </div>
+
 <div class="main-title">
     🌳 숲속 동물원 소감문 작성소 🌳
 </div>
+
 <div class="sub-title">
     동물 친구들과 함께 나의 배움과 생각을 멋진 글로 만들어 보아요!
 </div>
@@ -323,7 +285,6 @@ WORDS = {
         "안도감": "마음이 놓여 편안한 느낌",
         "감명": "마음속에 깊이 새겨져 감동을 받음"
     },
-
     "배움과 성찰": {
         "깨달음": "생각하거나 경험하여 진리나 이치를 알게 됨",
         "성찰": "자기의 마음을 반성하고 살핌",
@@ -336,7 +297,6 @@ WORDS = {
         "관점": "사물이나 현상을 관찰할 때 보고 생각하는 태도나 방향",
         "지평": "사물의 전망이나 가능성 또는 활동 범위"
     },
-
     "변화와 다짐": {
         "성장": "사람이나 사물 따위가 자라서 점점 커짐",
         "도약": "더 높은 단계로 발전함",
@@ -346,10 +306,9 @@ WORDS = {
         "밑거름": "어떤 일을 이루는 데 바탕이 되는 노력",
         "정진하다": "한 가지 일에 마음을 쏟아 힘써 나아가다",
         "실천": "생각한 바를 실제로 행함",
-        "변화": "사물의 성질이나 상태 따위가 바뀌어 달라짐",
+        "변화": "사물의 성질이나 상태가 바뀌어 달라짐",
         "다짐": "앞으로 어떻게 하겠다고 굳게 마음을 정함"
     },
-
     "가치와 의미": {
         "보람": "어떤 일을 한 뒤에 얻어지는 좋은 결과나 만족감",
         "소중함": "매우 귀중하고 값진 느낌",
@@ -367,15 +326,17 @@ WORDS = {
 ALL_WORDS = [
     word
     for category in WORDS.values()
-    for word in category.keys()
+    for word in category
 ]
 
 # ==========================================
-# 5. 입력 영역
+# 5. 교육명 및 글자 수
 # ==========================================
 
-st.markdown('<div class="section-title">📝 1. 어떤 교육을 받았나요?</div>',
-            unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-title">📝 1. 어떤 교육을 받았나요?</div>',
+    unsafe_allow_html=True
+)
 
 with st.container(border=True):
 
@@ -392,14 +353,16 @@ with st.container(border=True):
         step=100
     )
 
-    st.caption("100자부터 10,000자까지 원하는 분량을 설정할 수 있어요.")
+    st.caption("100자부터 10,000자까지 자유롭게 설정할 수 있어요.")
 
 # ==========================================
-# 6. 핵심 단어 선택
+# 6. 단어 선택
 # ==========================================
 
-st.markdown('<div class="section-title">🌼 2. 소감문에 넣고 싶은 단어를 선택해 주세요!</div>',
-            unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-title">🌼 2. 소감문에 넣고 싶은 단어를 선택해 주세요!</div>',
+    unsafe_allow_html=True
+)
 
 st.info("🐝 총 40개 단어 중 최소 5개부터 최대 15개까지 선택할 수 있어요!")
 
@@ -408,7 +371,15 @@ with st.container(border=True):
     selected_words = st.multiselect(
         "마음에 드는 단어를 골라 주세요.",
         options=ALL_WORDS,
-        format_func=lambda word: f"{word}  ·  {next(desc for group in WORDS.values() for w, desc in group.items() if w == word)}",
+        format_func=lambda word: (
+            word + " · " +
+            next(
+                meaning
+                for group in WORDS.values()
+                for w, meaning in group.items()
+                if w == word
+            )
+        ),
         max_selections=15,
         placeholder="단어를 검색하거나 목록에서 선택하세요."
     )
@@ -416,20 +387,31 @@ with st.container(border=True):
     st.markdown("#### 🌳 단어 모아보기")
 
     for category, word_dict in WORDS.items():
-        with st.expander(f"🍀 {category} ({len(word_dict)}개)"):
+
+        with st.expander(
+            f"🍀 {category} ({len(word_dict)}개)"
+        ):
 
             for word, meaning in word_dict.items():
+
                 checked = "✅" if word in selected_words else "▫️"
-                st.markdown(f"{checked} **{word}** : {meaning}")
 
-    st.caption(f"현재 선택한 단어: {len(selected_words)}개 / 15개")
+                st.markdown(
+                    f"{checked} **{word}** : {meaning}"
+                )
+
+    st.caption(
+        f"현재 선택한 단어: {len(selected_words)}개 / 15개"
+    )
 
 # ==========================================
-# 7. 선택 사항: 간단한 소감
+# 7. 선택 사항 소감
 # ==========================================
 
-st.markdown('<div class="section-title">💭 3. 나의 간단한 소감 (선택 사항)</div>',
-            unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-title">💭 3. 나의 간단한 소감 (선택 사항)</div>',
+    unsafe_allow_html=True
+)
 
 with st.container(border=True):
 
@@ -442,7 +424,7 @@ with st.container(border=True):
     st.caption("작성하지 않아도 소감문을 만들 수 있어요!")
 
 # ==========================================
-# 8. Gemini 소감문 생성 함수
+# 8. Gemini API 연결 및 소감문 생성
 # ==========================================
 
 def create_reflection(
@@ -452,76 +434,82 @@ def create_reflection(
     thought
 ):
 
-    api_key = st.secrets["gemini_api"]
+    # import를 생성 함수 안에서 수행하여
+    # 패키지 문제를 명확하게 확인할 수 있도록 구성
+    from google import genai
 
-    client = genai.Client(api_key=api_key)
+    api_key = st.secrets.get("gemini_api", "")
 
-    selected_text = ", ".join(selected)
-
-    if thought.strip():
-        thought_text = thought.strip()
-    else:
-        thought_text = "사용자가 별도의 개인 소감을 입력하지 않았습니다."
+    if not api_key:
+        raise ValueError(
+            "Streamlit Secrets에 gemini_api가 설정되어 있지 않습니다."
+        )
 
     prompt = f"""
 당신은 한국어 소감문 작성 전문가입니다.
 
-사용자가 입력한 교육 정보를 바탕으로 자연스럽고 진솔한 소감문을 작성하세요.
+아래 정보를 바탕으로 자연스럽고 진솔한 소감문을 작성하세요.
 
-[교육 정보]
-교육명: {education_name}
+[교육명]
+{education_name}
 
 [목표 글자 수]
 공백 포함 약 {char_count}자
 
-[반드시 활용할 핵심 단어]
-{selected_text}
+[반드시 활용할 단어]
+{", ".join(selected)}
 
-[사용자가 직접 입력한 간단한 소감]
-{thought_text}
+[사용자가 직접 작성한 소감]
+{thought.strip() if thought.strip() else "별도 입력 없음"}
 
 [작성 규칙]
 
 1. 반드시 한국어로 작성하세요.
 2. 선택된 핵심 단어를 모두 자연스럽게 활용하세요.
-3. 선택된 단어를 억지로 나열하지 말고 문맥에 맞게 사용하세요.
-4. 교육의 내용과 성격에 맞게 문체를 스스로 결정하세요.
-5. 체험 교육은 생생하고 자연스러운 느낌으로 작성하세요.
+3. 단어를 억지로 나열하지 마세요.
+4. 교육의 종류에 맞게 적절한 문체를 자동으로 선택하세요.
+5. 체험 교육은 생생하고 자연스럽게 작성하세요.
 6. 진로 교육은 배움과 성찰을 중심으로 작성하세요.
 7. 안전 교육은 책임감과 실천 의지를 중심으로 작성하세요.
 8. 환경 교육은 자연과 공동체의 가치를 중심으로 작성하세요.
-9. 사용자가 입력한 소감이 있다면 그 내용을 중요하게 반영하세요.
-10. 사용자가 입력하지 않은 구체적인 경험이나 사실을 실제로 경험한 것처럼 만들어내지 마세요.
-11. 도입, 교육 과정에서 느낀 점, 새롭게 배운 점, 앞으로의 다짐이 자연스럽게 이어지도록 작성하세요.
-12. 지나치게 어려운 한자어나 부자연스러운 표현을 피하세요.
+9. 사용자의 개인 소감을 중요하게 반영하세요.
+10. 입력되지 않은 구체적인 경험을 지어내지 마세요.
+11. 도입, 교육 과정에서 느낀 점, 새롭게 배운 점,
+    앞으로의 다짐이 자연스럽게 이어지도록 작성하세요.
+12. 지나치게 어려운 표현을 피하세요.
 13. 같은 표현을 반복하지 마세요.
-14. 학교나 교육기관에 제출해도 어색하지 않은 완성도 높은 글로 작성하세요.
-15. 공백 포함 목표 글자 수인 {char_count}자에 최대한 가깝게 작성하세요.
-16. 제목이나 글자 수 안내, 작성 과정 설명은 출력하지 마세요.
+14. 학교나 교육기관에 제출해도 자연스러운 글로 작성하세요.
+15. 공백 포함 목표 글자 수에 최대한 가깝게 작성하세요.
+16. 제목이나 작성 과정 설명은 출력하지 마세요.
 17. 소감문 본문만 출력하세요.
-
-이 조건을 모두 지켜 완성된 소감문을 작성하세요.
 """
 
+    client = None
+
     try:
+
+        client = genai.Client(
+            api_key=api_key
+        )
+
         response = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.7,
-                max_output_tokens=8192
-            )
+            model="gemini-2.5-flash",
+            contents=prompt
         )
 
         result = response.text
 
         if not result or not result.strip():
-            raise ValueError("Gemini가 빈 응답을 반환했습니다.")
+            raise ValueError(
+                "Gemini에서 빈 응답을 반환했습니다."
+            )
 
         return result.strip()
 
     finally:
-        client.close()
+
+        if client is not None:
+            client.close()
 
 
 # ==========================================
@@ -531,11 +519,7 @@ def create_reflection(
 st.markdown("---")
 
 st.markdown(
-    """
-    <div style="text-align:center; font-size:48px;">
-        🦁 🌳 🐘 🌸 🦋
-    </div>
-    """,
+    '<div class="animal-banner">🦁 🌳 🐘 🌸 🦋</div>',
     unsafe_allow_html=True
 )
 
@@ -547,18 +531,24 @@ generate = st.button(
 if generate:
 
     if not education.strip():
+
         st.error("🐼 어떤 교육에 대한 소감문인지 입력해 주세요!")
 
     elif len(selected_words) < 5:
+
         st.error("🦋 핵심 단어를 최소 5개 선택해 주세요!")
 
     elif len(selected_words) > 15:
+
         st.error("🐝 핵심 단어는 최대 15개까지 선택할 수 있어요!")
 
     else:
 
         try:
-            with st.spinner("🦒 동물 친구들이 소감문을 작성하고 있어요... 잠시만 기다려 주세요!"):
+
+            with st.spinner(
+                "🦒 동물 친구들이 소감문을 작성하고 있어요..."
+            ):
 
                 result = create_reflection(
                     education_name=education,
@@ -569,22 +559,58 @@ if generate:
 
             st.session_state["reflection_result"] = result
             st.session_state["reflection_education"] = education
+            st.session_state["reflection_target"] = int(target_length)
 
-        except KeyError:
+            st.success("🎉 소감문이 완성되었어요!")
+
+        except ImportError as e:
+
             st.error(
-                "🔑 Streamlit Secrets에서 gemini_api 항목을 찾을 수 없습니다. "
-                "Secrets 설정을 확인해 주세요."
+                "Gemini 라이브러리를 불러오지 못했습니다."
             )
+
+            st.warning(
+                "requirements.txt에 google-genai==2.12.0이 "
+                "있는지 확인하고 앱을 재배포해 주세요."
+            )
+
+            st.code(str(e))
 
         except Exception as e:
+
+            error_text = str(e)
+
             st.error(
-                "소감문 생성 중 문제가 발생했습니다. "
-                "API 키, 모델 사용 권한, 사용량 및 네트워크를 확인해 주세요."
+                "소감문 생성 중 오류가 발생했습니다."
             )
-            st.caption(f"오류 내용: {str(e)}")
+
+            if "gemini_api" in error_text:
+                st.warning(
+                    "Streamlit Secrets의 gemini_api 설정을 확인해 주세요."
+                )
+
+            elif "API_KEY" in error_text.upper() or "API KEY" in error_text.upper():
+                st.warning(
+                    "Gemini API 키가 올바른지 확인해 주세요."
+                )
+
+            elif "404" in error_text:
+                st.warning(
+                    "모델 이름 또는 API에서 지원하는 모델인지 확인해 주세요."
+                )
+
+            elif "429" in error_text:
+                st.warning(
+                    "API 사용량 또는 요청 한도를 확인해 주세요."
+                )
+
+            else:
+                st.caption("오류 상세 정보")
+                st.code(error_text)
+
 
 # ==========================================
-# 10. 생성된 소감문 출력
+# 10. 완성된 소감문 출력
 # ==========================================
 
 if "reflection_result" in st.session_state:
@@ -592,33 +618,43 @@ if "reflection_result" in st.session_state:
     st.markdown("---")
 
     st.markdown(
-        '<div class="result-title">🎉 나만의 소감문이 완성되었어요!</div>',
+        """
+        <div style="
+            text-align:center;
+            font-family:'Jua',sans-serif;
+            color:#347348;
+            font-size:28px;
+        ">
+            🎉 나만의 소감문이 완성되었어요!
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
     st.markdown(
         f"""
-        <div style="
-            text-align:center;
-            color:#648367;
-            padding:10px;
-        ">
+        <div style="text-align:center;color:#648367;padding:10px;">
             🌳 {html.escape(st.session_state["reflection_education"])} 🌳
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    with st.container(border=True):
+    result = st.session_state["reflection_result"]
 
-        result = st.session_state["reflection_result"]
+    with st.container(border=True):
 
         st.markdown("### 📖 완성된 소감문")
 
-        # st.code에는 복사 아이콘이 기본 제공됩니다.
-        st.code(result, language=None)
+        # 기본 복사 기능이 있는 코드 표시 영역
+        st.code(
+            result,
+            language=None
+        )
 
         actual_length = len(result)
+
+        target = st.session_state["reflection_target"]
 
         col1, col2 = st.columns(2)
 
@@ -631,19 +667,28 @@ if "reflection_result" in st.session_state:
         with col2:
             st.metric(
                 "목표 글자 수",
-                f"{int(target_length):,}자"
+                f"{target:,}자"
             )
 
-        difference = actual_length - int(target_length)
+        difference = actual_length - target
 
-        if abs(difference) <= int(target_length * 0.05):
-            st.success("🌷 목표 글자 수에 가까운 소감문이 완성되었어요!")
+        if abs(difference) <= target * 0.05:
+
+            st.success(
+                "🌷 목표 글자 수에 가까운 소감문이에요!"
+            )
 
         elif difference > 0:
-            st.warning(f"목표보다 {difference:,}자 많아요.")
+
+            st.warning(
+                f"목표보다 {difference:,}자 많아요."
+            )
 
         else:
-            st.info(f"목표보다 {abs(difference):,}자 적어요.")
+
+            st.info(
+                f"목표보다 {abs(difference):,}자 적아요."
+            )
 
         st.caption(
             "📋 소감문 오른쪽 위의 복사 아이콘을 누르면 전체 글을 복사할 수 있어요."
